@@ -108,7 +108,8 @@ class Cloud(object):
 
             abs_cross = sum(abs_cross_per_r[:, l] * pdf * delta_r)
             scat_cross = sum(scat_cross_per_r[:, l] * pdf * delta_r)
-            g_0 = sum(scat_cross_per_r[:, l] * pdf * delta_r)
+            g_0 = sum(g_0_per_r[:, l] * scat_cross_per_r[:, l] * pdf * delta_r)
+            g_0 = g_0 / scat_cross if scat_cross > 0 else 0.0
 
             weighted_abs_cross_mie.append(abs_cross)
             weighted_scat_cross_mie.append(scat_cross)
