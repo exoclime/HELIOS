@@ -3427,7 +3427,7 @@ __global__ void calc_h2o_scat(
         
         utype lamda_limit = 2.5e-4; // scattering expression only valid below this limit
         
-        if(wave[x] < lamda_limit){
+        if(wave[x] < lamda_limit && n_ref > 0){
             
             scat_cross = 24.0 * pow(1.0*PI, 3.0) / (pow(1.0*n_ref, 2.0) * pow(1.0*wave[x], 4.0)) * pow((pow(1.0*index, 2.0) - 1.0) / (pow(1.0*index, 2.0) + 2.0), 2.0) * King;
         }
