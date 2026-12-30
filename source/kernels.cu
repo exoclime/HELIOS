@@ -487,7 +487,8 @@ __global__ void calc_total_g_0_of_gas_and_clouds(
         // calculating the total (weighted average) scattering asymmetry factor
         utype num = g_0 * scat_cross_lay_or_int[x + nbin * i] + g_0_all_clouds_lay_or_int[x + nbin * i] * scat_cross_all_clouds_lay_or_int[x + nbin * i];
         utype denom = scat_cross_lay_or_int[x + nbin * i] + scat_cross_all_clouds_lay_or_int[x + nbin * i];
-        g_0_tot_lay_or_int[x + nbin * i] = num / denom;
+        // without any scattering the asymmetry factor is irrelevant, but it must not become NaN
+        g_0_tot_lay_or_int[x + nbin * i] = (denom > 0) ? num / denom : g_0;
     }
 }
 
