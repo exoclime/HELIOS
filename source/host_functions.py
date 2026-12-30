@@ -72,7 +72,7 @@ def approx_f_from_formula(quant, read):
     # calculates the f factor via Eq.(10) in Koll (2021)
     T_eq = (quant.R_star / (2*quant.a))**0.5 * quant.T_star
 
-    term = quant.tau_lw * (quant.p_boa / 1e6) ** (2 / 3) * (T_eq / 600) ** (-4 / 3)
+    term = quant.tau_lw ** (1 / 3) * (quant.p_boa / 1e6) ** (2 / 3) * (T_eq / 600) ** (-4 / 3)
 
     quant.f_factor = 2 / 3 - 5 / 12 * term / (2 + term)
 
