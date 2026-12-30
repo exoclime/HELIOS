@@ -126,27 +126,34 @@ class Cloud(object):
         self.f_one_cloud_lay = np.zeros(quant.nlayer)
         self.f_one_cloud_int = np.zeros(quant.ninterface)
 
-        # layer index of cloud bottom
-        i_bot = 0
-
         if self.cloud_mixing_ratio_setting == "manual":
 
-            for i in range(quant.nlayer):
+            # layer index and reference pressure of cloud bottom
+            if self.p_cloud_bot[nr] > quant.p_int[0]:  # cloud extends below the numerical grid
+                i_bot = -1
+                p_ref = self.p_cloud_bot[nr]
 
-                if quant.p_int[i] >= self.p_cloud_bot[nr] > quant.p_int[i + 1]:
-                    self.f_one_cloud_lay[i] = self.f_cloud_bot[nr]
+            else:
+                i_bot = quant.nlayer  # stays like this if the cloud bottom lies above the numerical grid, i.e., no cloud
+                p_ref = None
 
-                    i_bot = i
+                for i in range(quant.nlayer):
 
-                    break
+                    if quant.p_int[i] >= self.p_cloud_bot[nr] > quant.p_int[i + 1]:
+                        self.f_one_cloud_lay[i] = self.f_cloud_bot[nr]
+
+                        i_bot = i
+                        p_ref = quant.p_lay[i]
+
+                        break
 
             for i in range(i_bot + 1, quant.nlayer):
-                self.f_one_cloud_lay[i] = self.f_cloud_bot[nr] * (quant.p_lay[i] / quant.p_lay[i_bot]) ** (1 / self.cloud_to_gas_scale_height[nr] - 1)
+                self.f_one_cloud_lay[i] = self.f_cloud_bot[nr] * (quant.p_lay[i] / p_ref) ** (1 / self.cloud_to_gas_scale_height[nr] - 1)
 
             if quant.iso == 0:
 
                 for i in range(i_bot + 1, quant.ninterface):
-                    self.f_one_cloud_int[i] = self.f_cloud_bot[nr] * (quant.p_int[i] / quant.p_lay[i_bot]) ** (1 / self.cloud_to_gas_scale_height[nr] - 1)
+                    self.f_one_cloud_int[i] = self.f_cloud_bot[nr] * (quant.p_int[i] / p_ref) ** (1 / self.cloud_to_gas_scale_height[nr] - 1)
 
         elif self.cloud_mixing_ratio_setting == "file":
 
