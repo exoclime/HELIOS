@@ -146,7 +146,14 @@ class ContiClass(object):
         log10_k_ff_plus = [np.log10(k) for k in k_ff_plus]
         log10_lamda_0_plus = [np.log10(l) for l in lamda_0_plus]
 
-        func = interpolate.interp2d(temp_0, log10_lamda_0_plus, log10_k_ff_plus, kind='linear', bounds_error=False, fill_value=-30)
+        spline = interpolate.RectBivariateSpline(temp_0, log10_lamda_0_plus, np.reshape(log10_k_ff_plus, (len(temp_0), len(log10_lamda_0_plus))), kx=1, ky=1)
+
+        def func(temp, log10_lamda):
+
+            if temp_0[0] <= temp <= temp_0[-1] and log10_lamda_0_plus[0] <= log10_lamda <= log10_lamda_0_plus[-1]:
+                return spline(temp, log10_lamda)[0]
+            else:
+                return np.array([-30.0])
 
         return func
 
