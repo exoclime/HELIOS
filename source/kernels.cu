@@ -37,7 +37,6 @@ const utype PI = 3.141592653589793;
 const utype HCONST = 6.62607004e-27;
 const utype CSPEED = 29979245800.0;
 const utype KBOLTZMANN = 1.38064852e-16;
-const utype STEFANBOLTZMANN = 5.6703669999999995e-5; // yes, it needs to have this exact value to be consistent with astropy
 const utype AMU = 1.6605390666e-24; // atomic mass unit (1/12 of mass of a C-12 atom)
 
 // calculates the normal distribution
@@ -420,10 +419,9 @@ __global__ void plancktable(
 __global__ void corr_inc_energy(
         utype* 	planck_grid,
         utype* 	starflux,
-        utype* 	deltalambda,
+        utype 	corr_factor,
         int 	realstar,
         int 	nwave, 
-        utype 	Tstar,
         int     dim
 ){
 
@@ -431,30 +429,6 @@ __global__ void corr_inc_energy(
 
     if (x < nwave){
 
-        utype num_flux = 0;
-
-        if(realstar == 1){
-
-            for (int xl = 0; xl < nwave; xl++){
-
-                num_flux += deltalambda[xl] * starflux[xl];
-            }
-        }
-        else{
-            for (int xl = 0; xl < nwave; xl++){
-                
-                num_flux += deltalambda[xl] * PI * planck_grid[xl + dim * nwave];
-                
-            }
-        }
-        
-        utype theo_flux = STEFANBOLTZMANN * pow(Tstar, 4.0);
-        
-        utype corr_factor = theo_flux / num_flux;
-        if(x==0){
-            if(corr_factor > 1) printf("\nEnergy budget corrected (increased) by %.2f percent.\n", 100.0 * (corr_factor - 1.0));
-            if(corr_factor < 1) printf("\nEnergy budget corrected (decreased) by %.2f percent.\n", 100.0 * (1.0 - corr_factor));
-        }
         if(realstar == 1){
             
             starflux[x] *= corr_factor;
@@ -2805,7 +2779,7 @@ __global__ void conv_temp_iter(
             
             if(smooth ==1){
                 
-                if(play[i] < 1e6 && i < numlayers -1){
+                if(play[i] < 1e6 && i < numlayers -1 && i > 0){
                     t_mid = (tlay[i-1]+tlay[i+1])/2.0;
                 }
                 

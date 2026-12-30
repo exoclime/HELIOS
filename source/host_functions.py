@@ -72,7 +72,7 @@ def approx_f_from_formula(quant, read):
     # calculates the f factor via Eq.(10) in Koll (2021)
     T_eq = (quant.R_star / (2*quant.a))**0.5 * quant.T_star
 
-    term = quant.tau_lw * (quant.p_boa / 1e6) ** (2 / 3) * (T_eq / 600) ** (-4 / 3)
+    term = quant.tau_lw ** (1 / 3) * (quant.p_boa / 1e6) ** (2 / 3) * (T_eq / 600) ** (-4 / 3)
 
     quant.f_factor = 2 / 3 - 5 / 12 * term / (2 + term)
 
@@ -127,6 +127,8 @@ def calc_tau_lw_sw(quant, read):
 
     # if too large values, going alternatively withouth the exponential
     if math.isinf(tau_lw_tot):
+
+        num_lw, denom_lw, num_sw, denom_sw = 0, 0, 0, 0
 
         for x in range(quant.nbin):
 
@@ -535,7 +537,9 @@ def convective_adjustment(quant):
 
     mark_convective_layers(quant, stitching=1)
 
-    conv_correct(quant, fudging=1)
+    # the fudging speeds up the convergence to global equilibrium, but it does not conserve energy.
+    # Hence it must not be used if the evolution in time is modeled.
+    conv_correct(quant, fudging=1 if quant.physical_tstep == 0 else 0)
 
     ### uncomment for debugging
     # sys.stdout.write("Adjusting temperatures: {:6s}\r".format("DONE"))
