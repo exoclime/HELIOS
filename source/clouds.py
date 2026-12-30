@@ -167,7 +167,7 @@ class Cloud(object):
             log_press_orig = [np.log10(p) for p in press_orig]
             log_p_lay = [np.log10(p) for p in quant.p_lay]
 
-            cloud_interpol_function = itp.interp1d(log_press_orig, f_cloud_orig, kind='linear', bounds_error=False, fill_value=(f_cloud_orig[-1], f_cloud_orig[0]))
+            cloud_interpol_function = itp.interp1d(log_press_orig, f_cloud_orig, kind='linear', bounds_error=False, fill_value=(f_cloud_orig[np.argmin(press_orig)], f_cloud_orig[np.argmax(press_orig)]))
 
             self.f_one_cloud_lay = cloud_interpol_function(log_p_lay)
 
