@@ -947,9 +947,11 @@ class Compute(object):
                     quant.T_lay = quant.dev_T_lay.get()
                     condition2 = quant.T_lay[quant.nlayer] < quant.plancktable_dim * quant.plancktable_step - 2
                     if not condition2:
+                        if quant.convection == 0:
+                            raise ValueError("ERROR: The surface/BOA temperature has reached the limit of the pre-tabulated Planck grid. "
+                                             "Please switch on the convective adjustment or extend the grid with 'plancktable dimension and stepsize'.")
                         # if surface / BOA temperature exceeds plancktable grid, it means that there must be a huge temperature gradient at the bottom.
                         # in that case, the atmosphere there will be convectively unstable anyway, so just go directly to the convection loop to speed up things
-                        quant.convection = 1
 
                 quant.iter_value += 1
                 quant.iter_value = np.int32(quant.iter_value)
@@ -968,7 +970,8 @@ class Compute(object):
                 if quant.coupling == 1:
                     if quant.coupl_tp_write_interval > 0:
                         if quant.iter_value % quant.coupl_tp_write_interval == quant.coupl_tp_write_interval - 1:
-                            write.write_tp_for_coupling(quant)
+                            quant.T_lay = quant.dev_T_lay.get()
+                            write.write_tp_for_coupling(quant, read)
 
                 # relaxes convergence criterion to 10 x initial value at iteration steps set in param.dat
                 if quant.iter_value in quant.crit_relaxation_numbers:
@@ -1151,7 +1154,7 @@ class Compute(object):
                 if quant.coupling == 1:
                     if quant.coupl_tp_write_interval > 0:
                         if quant.iter_value % quant.coupl_tp_write_interval == quant.coupl_tp_write_interval - 1:
-                            write.write_tp_for_coupling(quant)
+                            write.write_tp_for_coupling(quant, read)
 
                 # relaxes convergence criterion to 10 x initial value at iteration steps set in param.dat
                 if quant.iter_value in quant.crit_relaxation_numbers:

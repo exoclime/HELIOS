@@ -487,7 +487,8 @@ __global__ void calc_total_g_0_of_gas_and_clouds(
         // calculating the total (weighted average) scattering asymmetry factor
         utype num = g_0 * scat_cross_lay_or_int[x + nbin * i] + g_0_all_clouds_lay_or_int[x + nbin * i] * scat_cross_all_clouds_lay_or_int[x + nbin * i];
         utype denom = scat_cross_lay_or_int[x + nbin * i] + scat_cross_all_clouds_lay_or_int[x + nbin * i];
-        g_0_tot_lay_or_int[x + nbin * i] = num / denom;
+        // without any scattering the asymmetry factor is irrelevant, but it must not become NaN
+        g_0_tot_lay_or_int[x + nbin * i] = (denom > 0) ? num / denom : g_0;
     }
 }
 
@@ -3427,7 +3428,7 @@ __global__ void calc_h2o_scat(
         
         utype lamda_limit = 2.5e-4; // scattering expression only valid below this limit
         
-        if(wave[x] < lamda_limit){
+        if(wave[x] < lamda_limit && n_ref > 0){
             
             scat_cross = 24.0 * pow(1.0*PI, 3.0) / (pow(1.0*n_ref, 2.0) * pow(1.0*wave[x], 4.0)) * pow((pow(1.0*index, 2.0) - 1.0) / (pow(1.0*index, 2.0) + 2.0), 2.0) * King;
         }

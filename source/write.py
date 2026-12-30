@@ -103,10 +103,8 @@ class Write(object):
             if not os.path.isdir(read.output_path + quant.name):
                 raise
 
-        cwd = os.getcwd()
-
-        source = cwd + "/" + read.param_file
-        destination = read.output_path +quant.name+"/" + quant.name + "_" + read.param_file
+        source = read.param_file  # may include a relative or absolute path
+        destination = read.output_path + quant.name + "/" + quant.name + "_" + os.path.basename(read.param_file)
 
         shutil.copyfile(source, destination)
 
@@ -756,6 +754,9 @@ class Write(object):
             T_average = [0.5 * T_current[i] + 0.5 * T_previous[i] for i in range(len(T_previous))]
 
             T_new = T_average
+
+        # the output directory may not exist yet if this is called during the run
+        os.makedirs(read.output_path + quant.name, exist_ok=True)
 
         with open(read.output_path + quant.name + "/" + quant.name + "_tp_coupling_" + str(quant.coupling_iter_nr) + ".dat", "w") as file:
             file.writelines(
