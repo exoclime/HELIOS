@@ -2779,7 +2779,7 @@ __global__ void conv_temp_iter(
             
             if(smooth ==1){
                 
-                if(play[i] < 1e6 && i < numlayers -1){
+                if(play[i] < 1e6 && i < numlayers -1 && i > 0){
                     t_mid = (tlay[i-1]+tlay[i+1])/2.0;
                 }
                 
