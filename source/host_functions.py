@@ -676,7 +676,8 @@ def calculate_height_z(quant):
     if quant.planet_type == 'gas':
 
         # gas planets with pressures of more than 10 bar: white light radius at 10 bar
-        i_white_light_radius = max([i for i in range(quant.nlayer) if quant.p_lay[i] >= 1e7])
+        # if there is no such layer, the bottommost layer is used
+        i_white_light_radius = max([0] + [i for i in range(quant.nlayer) if quant.p_lay[i] >= 1e7])
 
         quant.z_lay[i_white_light_radius] = 0
 
