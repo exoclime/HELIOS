@@ -377,7 +377,8 @@ class Production(object):
                                 self.nu_hk = npy.arange(numin_list[0], numax_list[-1], hk_resolution)
 
                                 self.lamda_hk = [1/n for n in self.nu_hk if n > 0]
-                                self.lamda_hk.insert(0, 10000) # inserts 10000 cm at index 0 because nu = 0 does not have a wavelength equivalent
+                                if self.nu_hk[0] == 0:
+                                    self.lamda_hk.insert(0, 10000) # inserts 10000 cm at index 0 because nu = 0 does not have a wavelength equivalent
                                 self.lamda_hk.reverse()
 
                         opac_hk_for_one_TP.extend(opac_from_file)
