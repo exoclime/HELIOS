@@ -894,7 +894,8 @@ class Read(object):
             quant.iso = npy.int32(1)
             quant.energy_correction = npy.int32(0)
 
-        # zenith angle conversion
+        # zenith angle conversion. Limited to 89 deg because (exactly) horizontal irradiation is numerically not possible.
+        zenith_angle = min(zenith_angle, 89.0)
         quant.dir_angle = npy.float64((180 - zenith_angle) * npy.pi / 180.0)
         quant.mu_star = npy.float64(npy.cos(quant.dir_angle))
 
