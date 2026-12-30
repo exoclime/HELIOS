@@ -947,9 +947,11 @@ class Compute(object):
                     quant.T_lay = quant.dev_T_lay.get()
                     condition2 = quant.T_lay[quant.nlayer] < quant.plancktable_dim * quant.plancktable_step - 2
                     if not condition2:
+                        if quant.convection == 0:
+                            raise ValueError("ERROR: The surface/BOA temperature has reached the limit of the pre-tabulated Planck grid. "
+                                             "Please switch on the convective adjustment or extend the grid with 'plancktable dimension and stepsize'.")
                         # if surface / BOA temperature exceeds plancktable grid, it means that there must be a huge temperature gradient at the bottom.
                         # in that case, the atmosphere there will be convectively unstable anyway, so just go directly to the convection loop to speed up things
-                        quant.convection = 1
 
                 quant.iter_value += 1
                 quant.iter_value = np.int32(quant.iter_value)
