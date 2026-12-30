@@ -103,10 +103,8 @@ class Write(object):
             if not os.path.isdir(read.output_path + quant.name):
                 raise
 
-        cwd = os.getcwd()
-
-        source = cwd + "/" + read.param_file
-        destination = read.output_path +quant.name+"/" + quant.name + "_" + read.param_file
+        source = read.param_file  # may include a relative or absolute path
+        destination = read.output_path + quant.name + "/" + quant.name + "_" + os.path.basename(read.param_file)
 
         shutil.copyfile(source, destination)
 
