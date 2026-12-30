@@ -64,14 +64,28 @@ class Compute(object):
 
         if quant.energy_correction == 1 and quant.T_star > 10:
 
+            # the correction factor is determined on the host, because the kernel overwrites the flux it is calculated from
+            deltawave = quant.dev_opac_deltawave.get()
+
+            if quant.real_star == 1:
+                star_flux = quant.dev_starflux.get()
+            else:
+                planck_grid = np.empty(quant.nplanck_grid, quant.fl_prec)
+                cuda.memcpy_dtoh(planck_grid, quant.dev_planckband_grid)
+                star_flux = np.pi * planck_grid[quant.plancktable_dim * quant.nbin:]
+
+            quant.star_corr_factor = quant.fl_prec(pc.SIGMA_SB * quant.T_star**4 / np.sum(star_flux * deltawave))
+
+            print("\nEnergy budget corrected ({}) by {:.2f} percent.".format("increased" if quant.star_corr_factor > 1 else "decreased",
+                                                                           100 * abs(quant.star_corr_factor - 1)))
+
             corr_inc_energy = self.mod.get_function("corr_inc_energy")
 
             corr_inc_energy(quant.dev_planckband_grid,
                             quant.dev_starflux,
-                            quant.dev_opac_deltawave,
+                            quant.star_corr_factor,
                             quant.real_star,
                             quant.nbin,
-                            quant.T_star,
                             quant.plancktable_dim,
                             block=(16, 1, 1),
                             grid=((int(quant.nbin) + 15) // 16, 1, 1)
