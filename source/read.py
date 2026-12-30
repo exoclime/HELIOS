@@ -1266,8 +1266,10 @@ class Read(object):
     @staticmethod
     def interpolate_to_own_press(old_press, old_array, new_press):
 
-        new_array = interpolate.interp1d(npy.log10(old_press), old_array, bounds_error=False,
-                                         fill_value=(old_array[-1], old_array[0]))(npy.log10(new_press))
+        # beyond the pressure range of the file use the value at the lowest/highest pressure, independent of the order in the file
+        fill = (old_array[npy.argmin(old_press)], old_array[npy.argmax(old_press)])
+
+        new_array = interpolate.interp1d(npy.log10(old_press), old_array, bounds_error=False, fill_value=fill)(npy.log10(new_press))
 
         return new_array
 
@@ -1563,8 +1565,10 @@ class Read(object):
         log_file_press = [npy.log10(p) for p in file_press]
         log_helios_press = [npy.log10(p) for p in helios_press]
 
-        helios_vmr = interpolate.interp1d(log_file_press, vertical_vmr, kind='linear', bounds_error=False,
-                                          fill_value=(vertical_vmr[-1], vertical_vmr[0]))(log_helios_press)
+        # beyond the pressure range of the file use the value at the lowest/highest pressure, independent of the order in the file
+        fill = (vertical_vmr[npy.argmin(file_press)], vertical_vmr[npy.argmax(file_press)])
+
+        helios_vmr = interpolate.interp1d(log_file_press, vertical_vmr, kind='linear', bounds_error=False, fill_value=fill)(log_helios_press)
 
         return helios_vmr
 

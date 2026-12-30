@@ -28,7 +28,7 @@ class Rayleigh_scat(object):
     
     def __init__(self):
         self.King_h2 = 1
-        self.n_ref_h2 = 2.65163e19
+        self.n_ref_h2 = 2.68678e19  # refractive index of Cox (2000) is given at 0 C and 1 atm
         self.King_he = 1
         self.King_co = 1
         self.n_ref_he = 2.546899e19

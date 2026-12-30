@@ -66,7 +66,7 @@ def load_heating_terms_or_not(quant):
         log_helios_press = [np.log10(p) for p in quant.p_lay]
 
         heat_dens_helios = interpolate.interp1d(log_press_orig, heat_dens_orig, kind='linear', bounds_error=False,
-                                          fill_value=(heat_dens_orig[-1], heat_dens_orig[0]))(log_helios_press)
+                                          fill_value=(heat_dens_orig[np.argmin(press_orig)], heat_dens_orig[np.argmax(press_orig)]))(log_helios_press)
 
         quant.add_heat_dens = heat_dens_helios
 

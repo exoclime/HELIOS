@@ -170,7 +170,7 @@ class Param(object):
             self.grid_file_path = args.path_to_grid_file
 
         if args.number_of_gaussian_points:
-            self.n_gauss = args.number_of_gaussian_points
+            self.n_gauss = int(args.number_of_gaussian_points)
 
         # output
         if args.directory_with_individual_files:

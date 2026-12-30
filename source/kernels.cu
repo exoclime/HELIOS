@@ -774,9 +774,9 @@ __global__ void cp_interpol(
 
     if(i < nlayer){
 
-        utype delta_temp = (log10(entr_temp[entr_ntemp-1]) - log10(entr_temp[0])) / (entr_ntemp-1.0);
+        utype delta_temp = (entr_temp[entr_ntemp-1] - entr_temp[0]) / (entr_ntemp-1.0);
         utype delta_press = (log10(entr_press[entr_npress-1]) - log10(entr_press[0])) / (entr_npress-1.0);
-        utype t = (log10(temp[i]) - log10(entr_temp[0])) / delta_temp;
+        utype t = (temp[i] - entr_temp[0]) / delta_temp;
 
         t = min(entr_ntemp-1.001, max(0.001, t));
         
@@ -828,9 +828,9 @@ __global__ void entropy_interpol(
 
     if(i < nlayer){
 
-        utype delta_temp = (log10(entr_temp[entr_ntemp-1]) - log10(entr_temp[0])) / (entr_ntemp-1.0);
+        utype delta_temp = (entr_temp[entr_ntemp-1] - entr_temp[0]) / (entr_ntemp-1.0);
         utype delta_press = (log10(entr_press[entr_npress-1]) - log10(entr_press[0])) / (entr_npress-1.0);
-        utype t = (log10(temp[i]) - log10(entr_temp[0])) / delta_temp;
+        utype t = (temp[i] - entr_temp[0]) / delta_temp;
 
         t = min(entr_ntemp-1.001, max(0.001, t));
         
