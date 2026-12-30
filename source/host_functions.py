@@ -128,6 +128,8 @@ def calc_tau_lw_sw(quant, read):
     # if too large values, going alternatively withouth the exponential
     if math.isinf(tau_lw_tot):
 
+        num_lw, denom_lw, num_sw, denom_sw = 0, 0, 0, 0
+
         for x in range(quant.nbin):
 
             tau_from_top = 0
