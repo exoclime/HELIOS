@@ -63,6 +63,14 @@ def calc_analyt_planck_in_interval(temp, lower_lambda, higher_lambda):
     return result
 
 
+def gauss_pdf(x, mean, hwhm):
+    """ normalized Gaussian with a given half width at half maximum """
+
+    sigma = hwhm / np.sqrt(2 * np.log(2))
+
+    return np.exp(-0.5 * ((x - mean) / sigma)**2) / (sigma * np.sqrt(2 * np.pi))
+
+
 def convolve_with_gaussian(old_lamda, old_flux, resolution, new_lamda=None):
 
     if new_lamda is None:
