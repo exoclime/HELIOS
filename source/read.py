@@ -981,6 +981,11 @@ class Read(object):
             quant.convection = npy.int32(0)
             quant.nlayer = npy.int32(2)
 
+        # the stepwise check for convective instability needs the interface values of the adiabatic coefficient
+        if quant.singlewalk == 0 and quant.convection == 1 and quant.iso == 1:
+            raise IOError("ERROR: Convective adjustment only works with non-isothermal layers. "
+                          "Please set 'isothermal layers' to 'no' or 'automatic', or switch off the convective adjustment.")
+
         # set number of interfaces
         quant.ninterface = npy.int32(quant.nlayer + 1)
 
