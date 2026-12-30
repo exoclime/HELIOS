@@ -537,7 +537,9 @@ def convective_adjustment(quant):
 
     mark_convective_layers(quant, stitching=1)
 
-    conv_correct(quant, fudging=1)
+    # the fudging speeds up the convergence to global equilibrium, but it does not conserve energy.
+    # Hence it must not be used if the evolution in time is modeled.
+    conv_correct(quant, fudging=1 if quant.physical_tstep == 0 else 0)
 
     ### uncomment for debugging
     # sys.stdout.write("Adjusting temperatures: {:6s}\r".format("DONE"))
