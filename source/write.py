@@ -755,6 +755,9 @@ class Write(object):
 
             T_new = T_average
 
+        # the output directory may not exist yet if this is called during the run
+        os.makedirs(read.output_path + quant.name, exist_ok=True)
+
         with open(read.output_path + quant.name + "/" + quant.name + "_tp_coupling_" + str(quant.coupling_iter_nr) + ".dat", "w") as file:
             file.writelines(
                 "{:<24}{:<18}".format("press.[10^-6bar]", "temp.[K]")

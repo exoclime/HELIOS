@@ -968,7 +968,8 @@ class Compute(object):
                 if quant.coupling == 1:
                     if quant.coupl_tp_write_interval > 0:
                         if quant.iter_value % quant.coupl_tp_write_interval == quant.coupl_tp_write_interval - 1:
-                            write.write_tp_for_coupling(quant)
+                            quant.T_lay = quant.dev_T_lay.get()
+                            write.write_tp_for_coupling(quant, read)
 
                 # relaxes convergence criterion to 10 x initial value at iteration steps set in param.dat
                 if quant.iter_value in quant.crit_relaxation_numbers:
@@ -1151,7 +1152,7 @@ class Compute(object):
                 if quant.coupling == 1:
                     if quant.coupl_tp_write_interval > 0:
                         if quant.iter_value % quant.coupl_tp_write_interval == quant.coupl_tp_write_interval - 1:
-                            write.write_tp_for_coupling(quant)
+                            write.write_tp_for_coupling(quant, read)
 
                 # relaxes convergence criterion to 10 x initial value at iteration steps set in param.dat
                 if quant.iter_value in quant.crit_relaxation_numbers:
